@@ -6,7 +6,36 @@ on:
   workflow_dispatch:
 
 jobs:
+  build-mod:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: crescent-mod
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Build Fabric mod
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build --no-daemon
+
+      - name: Upload mod jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: crescent-mod-jar
+          path: crescent-mod/build/libs/*.jar
+          if-no-files-found: error
+
   build-debug-apk:
+    needs: build-mod
     runs-on: ubuntu-22.04
     timeout-minutes: 60
 
@@ -19,6 +48,19 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+
+      - name: Download Fabric mod jar
+        uses: actions/download-artifact@v4
+        with:
+          name: crescent-mod-jar
+          path: mod-jar
+
+      - name: Bundle Fabric mod into launcher assets
+        run: |
+          JAR=$(find mod-jar -name '*.jar' ! -name '*sources*' | head -n 1)
+          test -n "$JAR" || { echo "Mod jar missing"; exit 1; }
+          mkdir -p ZalithLauncher/src/main/assets/crescent
+          cp "$JAR" ZalithLauncher/src/main/assets/crescent/crescent-mod.jar
 
       - name: Build JRE JAR files
         run: |
