@@ -1,10 +1,12 @@
 package com.crescent.client;
 
+import com.crescent.client.hud.HudRenderer;
+import com.crescent.client.module.Modules;
 import com.crescent.client.ui.CrescentMenuScreen;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -25,7 +27,10 @@ public class CrescentClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		Modules.load();
+		HudRenderer.register();
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			Modules.tick();
 			while (OPEN_MENU.consumeClick()) {
 				Minecraft mc = client;
 				if (mc.screen instanceof CrescentMenuScreen) {
