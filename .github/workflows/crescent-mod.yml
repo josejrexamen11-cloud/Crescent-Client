@@ -1,0 +1,35 @@
+name: Crescent Mod Build
+
+on:
+  push:
+    branches: [ "crescent/**" ]
+  workflow_dispatch:
+
+jobs:
+  build-mod:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: crescent-mod
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Build mod
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build --no-daemon --stacktrace
+
+      - name: Upload mod jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: crescent-mod-jar
+          path: crescent-mod/build/libs/
+          if-no-files-found: error
